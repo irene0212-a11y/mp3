@@ -1,0 +1,505 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>動漫的歌曲</title>
+    <link href="https://fonts.googleapis.com/css2?family=Kosugi+Maru&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        /* ================= 視覺風格 (UI/UX) ================= */
+        :root {
+            --bg-color: #f5ecd8; /* 溫暖的米色 (背景) */
+            --player-bg: #eaddc5; /* 木質窗框底色 */
+            --wood-dark: #654321; /* 木質棕 (邊框與深色文字) */
+            --forest-green: #2d6a4f; /* 森林深綠 (主色調) */
+            --forest-green-light: #d8f3dc; /* 淺綠色 (高亮背景) */
+            --sky-blue: #7cd3ea; /* 天空藍 (進度條) */
+            --shadow-brown: rgba(101, 67, 33, 0.25); /* 柔和棕色陰影 */
+        }
+
+        body {
+            background-color: var(--bg-color);
+            background-image: radial-gradient(var(--shadow-brown) 1px, transparent 1px);
+            background-size: 20px 20px;
+            font-family: 'Kosugi Maru', sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            color: var(--wood-dark);
+        }
+
+        /* 播放器主體 (木質窗框風格) */
+        .player {
+            background-color: var(--player-bg);
+            border: 12px solid #8b5a2b; /* 仿木質邊框 */
+            border-radius: 40px; /* 非常圓潤的邊角 */
+            padding: 30px;
+            width: 360px;
+            box-shadow: 0 15px 35px var(--shadow-brown), inset 0 0 15px rgba(0,0,0,0.05);
+            position: relative;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 20px;
+            position: relative;
+        }
+
+        .header h1 {
+            font-size: 28px;
+            margin: 0 0 5px 0;
+            color: var(--forest-green);
+            text-shadow: 1px 1px 2px rgba(0,0,0,0.1);
+        }
+
+        .header p {
+            font-size: 14px;
+            margin: 0;
+            color: var(--wood-dark);
+            opacity: 0.8;
+        }
+
+        .leaves-deco {
+            position: absolute;
+            font-size: 24px;
+            color: #52b788;
+        }
+        .leaf-left { top: -10px; left: 0; transform: rotate(-20deg); }
+        .leaf-right { top: -10px; right: 0; transform: rotate(20deg); }
+
+        /* 隨機封面 */
+        .cover-art {
+            width: 150px;
+            height: 150px;
+            margin: 0 auto 20px auto;
+            background-color: #fff;
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 70px;
+            color: var(--forest-green);
+            box-shadow: inset 0 5px 15px rgba(0,0,0,0.1), 0 5px 15px var(--shadow-brown);
+            transition: all 0.3s ease;
+        }
+
+        /* 進度條 */
+        .progress-container {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 20px;
+            font-size: 12px;
+        }
+
+        input[type="range"] {
+            -webkit-appearance: none;
+            width: 100%;
+            background: transparent;
+        }
+
+        input[type="range"]::-webkit-slider-runnable-track {
+            height: 8px;
+            background: #d3c4ad;
+            border-radius: 10px;
+            cursor: pointer;
+        }
+
+        /* 進度條的已播放部分使用天空藍 */
+        .progress-bar::-webkit-slider-runnable-track {
+            background: linear-gradient(to right, var(--sky-blue) var(--progress-pct, 0%), #d3c4ad var(--progress-pct, 0%));
+        }
+
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            height: 16px;
+            width: 16px;
+            border-radius: 50%;
+            background: var(--forest-green);
+            margin-top: -4px;
+            cursor: pointer;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+        }
+
+        /* 控制按鈕 */
+        .controls {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .controls button {
+            background: none;
+            border: none;
+            font-size: 20px;
+            color: var(--wood-dark);
+            cursor: pointer;
+            transition: color 0.2s, transform 0.1s;
+        }
+
+        .controls button:hover { color: var(--forest-green); }
+        .controls button:active { transform: scale(0.9); }
+        .controls .play-pause { font-size: 40px; color: var(--forest-green); }
+        .controls .active-mode { color: var(--forest-green); font-weight: bold; }
+
+        /* 音量控制 */
+        .volume-container {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 20px;
+            background: rgba(255,255,255,0.3);
+            padding: 8px 15px;
+            border-radius: 20px;
+        }
+
+        /* 搜尋框 */
+        .search-box {
+            width: 100%;
+            padding: 10px 15px;
+            border: 2px solid #c2a88a;
+            border-radius: 20px;
+            background-color: #fffaf0;
+            font-family: inherit;
+            box-sizing: border-box;
+            margin-bottom: 15px;
+            outline: none;
+            color: var(--wood-dark);
+        }
+        .search-box:focus { border-color: var(--forest-green); }
+
+        /* 播放清單 */
+        .playlist {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+            max-height: 180px;
+            overflow-y: auto;
+            border-top: 2px dashed #c2a88a;
+            padding-top: 10px;
+        }
+
+        /* 隱藏捲軸 */
+        .playlist::-webkit-scrollbar { width: 6px; }
+        .playlist::-webkit-scrollbar-thumb { background-color: #c2a88a; border-radius: 10px; }
+
+        .playlist li {
+            padding: 10px 15px;
+            margin-bottom: 5px;
+            border-radius: 15px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            transition: background-color 0.2s;
+            font-size: 16px;
+        }
+
+        .playlist li:hover { background-color: rgba(255,255,255,0.4); }
+
+        /* 高亮播放中的歌曲 */
+        .playlist li.playing {
+            background-color: var(--forest-green-light);
+            color: var(--forest-green);
+            font-weight: bold;
+        }
+
+        /* 左側小葉子裝飾 */
+        .playlist li i.leaf-icon {
+            margin-right: 10px;
+            color: var(--forest-green);
+            opacity: 0; /* 預設隱藏 */
+            transition: opacity 0.2s;
+        }
+
+        .playlist li.playing i.leaf-icon {
+            opacity: 1; /* 播放時顯示 */
+        }
+
+        .hidden { display: none !important; }
+    </style>
+</head>
+<body>
+
+    <div class="player">
+        <div class="header">
+            <span class="leaves-deco leaf-left">🌿</span>
+            <span class="leaves-deco leaf-right">🍃</span>
+            <h1 id="main-title">動漫</h1>
+            <p>MP3撥放器</p>
+        </div>
+
+        <div class="cover-art" id="cover-art">
+            <i class="fas fa-tree" id="cover-icon"></i>
+        </div>
+
+        <div class="progress-container">
+            <span id="current-time">0:00</span>
+            <input type="range" id="progress-bar" class="progress-bar" value="0" min="0" step="1">
+            <span id="duration">0:00</span>
+        </div>
+
+        <div class="controls">
+            <button id="btn-repeat" title="重複播放"><i class="fas fa-retweet"></i></button>
+            <button id="btn-prev" title="上一首"><i class="fas fa-backward"></i></button>
+            <button id="btn-play-pause" class="play-pause" title="播放/暫停"><i class="fas fa-play-circle"></i></button>
+            <button id="btn-next" title="下一首"><i class="fas fa-forward"></i></button>
+            <button id="btn-shuffle" title="隨機播放"><i class="fas fa-random"></i></button>
+        </div>
+
+        <div class="volume-container">
+            <i class="fas fa-volume-down"></i>
+            <input type="range" id="volume-slider" min="0" max="1" step="0.05" value="0.7">
+            <i class="fas fa-volume-up"></i>
+        </div>
+
+        <input type="text" id="search-box" class="search-box" placeholder="搜尋歌曲編號或檔名...">
+
+        <ul class="playlist" id="playlist">
+            </ul>
+    </div>
+
+    <audio id="audio-player"></audio>
+
+    <script>
+        // ================= 1. 檔案與變數設定 =================
+        // 將 github blob 轉換為 raw 網址以利播放
+        const musicFiles = [
+            'https://raw.githubusercontent.com/irene0212-a11y/mp3/main/song1.mp3',
+            'https://raw.githubusercontent.com/irene0212-a11y/mp3/main/song2.mp3',
+            'https://raw.githubusercontent.com/irene0212-a11y/mp3/main/song3.mp3'
+        ];
+
+        // 大自然圖示庫 (每次換歌隨機切換)
+        const natureIcons = ['fa-seedling', 'fa-cloud', 'fa-sun', 'fa-tree', 'fa-leaf', 'fa-dove', 'fa-frog', 'fa-mountain'];
+
+        const audio = document.getElementById('audio-player');
+        let currentIndex = 0;
+        let isPlaying = false;
+        
+        // 播放模式: repeatMode (0: 不循環, 1: 全部循環, 2: 單曲循環), isShuffle (隨機)
+        let repeatMode = 1; 
+        let isShuffle = false;
+
+        // DOM 元素
+        const playPauseBtn = document.getElementById('btn-play-pause');
+        const prevBtn = document.getElementById('btn-prev');
+        const nextBtn = document.getElementById('btn-next');
+        const repeatBtn = document.getElementById('btn-repeat');
+        const shuffleBtn = document.getElementById('btn-shuffle');
+        const progressBar = document.getElementById('progress-bar');
+        const volumeSlider = document.getElementById('volume-slider');
+        const currentTimeEl = document.getElementById('current-time');
+        const durationEl = document.getElementById('duration');
+        const playlistEl = document.getElementById('playlist');
+        const searchBox = document.getElementById('search-box');
+        const mainTitle = document.getElementById('main-title');
+        const coverIcon = document.getElementById('cover-icon');
+
+        // ================= 2. 初始化播放清單 =================
+        function initPlaylist() {
+            playlistEl.innerHTML = '';
+            musicFiles.forEach((file, index) => {
+                // 格式化為兩碼編號 (01, 02...)
+                const trackNum = String(index + 1).padStart(2, '0');
+                
+                const li = document.createElement('li');
+                // 儲存搜尋用資料
+                li.setAttribute('data-index', index);
+                li.setAttribute('data-num', trackNum);
+                li.setAttribute('data-path', file.toLowerCase());
+                
+                li.innerHTML = `<i class="fas fa-leaf leaf-icon"></i> Track ${trackNum}`;
+                
+                li.addEventListener('click', () => {
+                    loadSong(index);
+                    playSong();
+                });
+                
+                playlistEl.appendChild(li);
+            });
+            audio.volume = volumeSlider.value;
+            loadSong(currentIndex, false); // 初始載入但不播放
+        }
+
+        // ================= 3. 核心播放邏輯 =================
+        function loadSong(index, playIt = true) {
+            currentIndex = index;
+            audio.src = musicFiles[currentIndex];
+            const trackNum = String(currentIndex + 1).padStart(2, '0');
+            
+            // 狀態更新: 標題與清單高亮
+            mainTitle.innerText = `Track ${trackNum}`;
+            updatePlaylistUI();
+            
+            // 隨機更換大自然封面圖示
+            const randomIcon = natureIcons[Math.floor(Math.random() * natureIcons.length)];
+            coverIcon.className = `fas ${randomIcon}`;
+
+            if (playIt) {
+                playSong();
+            }
+        }
+
+        function playSong() {
+            isPlaying = true;
+            audio.play();
+            playPauseBtn.innerHTML = '<i class="fas fa-pause-circle"></i>';
+        }
+
+        function pauseSong() {
+            isPlaying = false;
+            audio.pause();
+            playPauseBtn.innerHTML = '<i class="fas fa-play-circle"></i>';
+        }
+
+        function playNext() {
+            if (isShuffle) {
+                let nextIdx;
+                do {
+                    nextIdx = Math.floor(Math.random() * musicFiles.length);
+                } while (nextIdx === currentIndex && musicFiles.length > 1);
+                loadSong(nextIdx);
+            } else {
+                if (currentIndex < musicFiles.length - 1) {
+                    loadSong(currentIndex + 1);
+                } else {
+                    // 到達最後一首
+                    if (repeatMode === 1) {
+                        loadSong(0); // 全部循環
+                    } else if (repeatMode === 0) {
+                        // 不循環：回到第一首但不播放
+                        loadSong(0, false);
+                        pauseSong();
+                    } else if (repeatMode === 2){
+                        loadSong(currentIndex); // 單曲循環防呆
+                    }
+                }
+            }
+        }
+
+        function playPrev() {
+            if (audio.currentTime > 3) {
+                audio.currentTime = 0; // 若已播放超過3秒，重頭播
+            } else {
+                if (currentIndex > 0) {
+                    loadSong(currentIndex - 1);
+                } else {
+                    loadSong(musicFiles.length - 1); // 回最後一首
+                }
+            }
+        }
+
+        // 更新清單UI (高亮顯示)
+        function updatePlaylistUI() {
+            const items = playlistEl.querySelectorAll('li');
+            items.forEach((item, idx) => {
+                if (idx === currentIndex) {
+                    item.classList.add('playing');
+                } else {
+                    item.classList.remove('playing');
+                }
+            });
+        }
+
+        // ================= 4. 控制事件綁定 =================
+        playPauseBtn.addEventListener('click', () => isPlaying ? pauseSong() : playSong());
+        nextBtn.addEventListener('click', playNext);
+        prevBtn.addEventListener('click', playPrev);
+
+        // 歌曲結束時的行為
+        audio.addEventListener('ended', () => {
+            if (repeatMode === 2) {
+                // 單曲循環
+                loadSong(currentIndex);
+            } else {
+                playNext();
+            }
+        });
+
+        // 循環模式切換 (0: 不循環, 1: 全部, 2: 單曲)
+        repeatBtn.addEventListener('click', () => {
+            repeatMode = (repeatMode + 1) % 3;
+            if (repeatMode === 0) {
+                repeatBtn.innerHTML = '<i class="fas fa-retweet"></i>';
+                repeatBtn.style.opacity = '0.4';
+                repeatBtn.title = '不循環';
+            } else if (repeatMode === 1) {
+                repeatBtn.innerHTML = '<i class="fas fa-retweet"></i>';
+                repeatBtn.style.opacity = '1';
+                repeatBtn.classList.add('active-mode');
+                repeatBtn.title = '全部循環';
+            } else {
+                repeatBtn.innerHTML = '<i class="fas fa-redo-alt"></i>'; // 單曲圖示
+                repeatBtn.classList.add('active-mode');
+                repeatBtn.style.opacity = '1';
+                repeatBtn.title = '單曲循環';
+            }
+        });
+
+        // 隨機播放切換
+        shuffleBtn.addEventListener('click', () => {
+            isShuffle = !isShuffle;
+            shuffleBtn.classList.toggle('active-mode', isShuffle);
+        });
+
+        // ================= 5. 進度條與時間 =================
+        function formatTime(seconds) {
+            if (isNaN(seconds)) return "0:00";
+            const min = Math.floor(seconds / 60);
+            const sec = Math.floor(seconds % 60);
+            return `${min}:${sec < 10 ? '0' : ''}${sec}`;
+        }
+
+        audio.addEventListener('timeupdate', () => {
+            currentTimeEl.innerText = formatTime(audio.currentTime);
+            // 更新進度條 UI
+            if (audio.duration) {
+                progressBar.max = audio.duration;
+                progressBar.value = audio.currentTime;
+                // 更新 CSS 變數以控制已播放區域的藍色
+                const pct = (audio.currentTime / audio.duration) * 100;
+                progressBar.style.setProperty('--progress-pct', `${pct}%`);
+            }
+        });
+
+        audio.addEventListener('loadedmetadata', () => {
+            durationEl.innerText = formatTime(audio.duration);
+            progressBar.max = audio.duration;
+        });
+
+        progressBar.addEventListener('input', (e) => {
+            audio.currentTime = e.target.value;
+        });
+
+        // 音量控制
+        volumeSlider.addEventListener('input', (e) => {
+            audio.volume = e.target.value;
+        });
+
+        // ================= 6. 搜尋功能 =================
+        searchBox.addEventListener('input', (e) => {
+            const keyword = e.target.value.toLowerCase();
+            const items = playlistEl.querySelectorAll('li');
+            
+            items.forEach(item => {
+                const num = item.getAttribute('data-num');
+                const path = item.getAttribute('data-path');
+                // 比對歌曲編號(如 "01") 或是 隱藏的路徑(英文檔名)
+                if (num.includes(keyword) || path.includes(keyword)) {
+                    item.classList.remove('hidden');
+                } else {
+                    item.classList.add('hidden');
+                }
+            });
+        });
+
+        // 啟動
+        initPlaylist();
+
+    </script>
+</body>
+</html>
